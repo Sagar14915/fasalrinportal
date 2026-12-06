@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fasal Rin Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10251b; --muted:#587064; --paper:#f2f6ef; --card:#fff; --line:#d8e2d9;
+  --g9:#0b2d1e; --g7:#14573a; --g5:#2e9461; --gold:#f2b134; --sun:#ffd466; --gold-bg:#fff2d2;
+  --red:#c0392b; --ok:#1e8a4c; --shadow:0 10px 30px rgba(11,45,30,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{--ink:#e9f2ec; --muted:#9db3a5; --paper:#0b1710; --card:#122219; --line:#25402f; --gold-bg:#3a2f12; --red:#ff8f84; --ok:#6fd49c; --shadow:0 10px 30px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Mukta',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+h1,h2,h3,.display{font-family:'Baloo 2','Mukta',sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.view-enter{animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- shared form bits ---------- */
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:48px}
+input:focus,select:focus{border-color:var(--g5)}
+.pwrap{position:relative}.pwrap input{padding-right:70px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--g5);font-weight:700;cursor:pointer;padding:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--g7),var(--g5));color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(20,87,58,.3)}
+.btn:active{transform:none}
+.btn.block{width:100%;margin-top:22px}
+.btn.gold{background:linear-gradient(135deg,#e99b12,var(--gold));color:#2b1d00}
+.btn.ghost{background:transparent;color:var(--g5);border:1.5px solid var(--g5)}
+.btn.ghost:hover{background:var(--g5);color:#fff}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.msg{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:15px}
+.msg.err{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg.info{background:var(--gold-bg)}
+.banner{background:var(--gold-bg);padding:9px 24px;font-size:14px;text-align:center}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px}
+.logo i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#e99b12,var(--sun));display:grid;place-items:center;font-style:normal;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+/* ---------- animated scenery ---------- */
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sun{position:absolute;top:-90px;right:-90px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,var(--sun) 0 28%,rgba(255,212,102,.35) 29% 52%,rgba(255,212,102,0) 70%);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.85}}
+.wheat{position:absolute;left:0;right:0;bottom:0;height:200px}
+.stalk{position:absolute;bottom:-8px;width:34px;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.dot{position:absolute;bottom:-20px;width:7px;height:7px;border-radius:50%;background:var(--sun);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(40px,-95vh);opacity:0}}
+
+/* ---------- auth ---------- */
+.auth{display:grid;grid-template-columns:1.15fr 1fr;min-height:100vh}
+.hero{position:relative;color:#f2f8f4;padding:48px 52px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:linear-gradient(165deg,var(--g9) 0%,var(--g7) 60%,#237a50 115%)}
+.hero>.in{position:relative;z-index:2}
+.hero h1{font-size:clamp(38px,5.2vw,68px);font-weight:800;max-width:11em;margin-bottom:16px}
+.hero p{max-width:30em;color:#c8dccf;font-size:18px;margin:0 0 22px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;backdrop-filter:blur(6px);animation:bob 5s ease-in-out infinite}
+.chip:nth-child(2){animation-delay:-1.6s}.chip:nth-child(3){animation-delay:-3.2s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.side{display:flex;align-items:center;justify-content:center;padding:32px;position:relative}
+.box{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.box h2{font-size:30px;margin-bottom:4px}
+.sub{color:var(--muted);margin:0 0 6px}
+.tabs{display:flex;gap:4px;background:color-mix(in srgb,var(--line) 55%,transparent);padding:4px;border-radius:14px;margin-bottom:22px}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;font-weight:700;cursor:pointer;color:var(--muted);transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.14)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:700;color:var(--g5)}
+.check{display:flex;gap:8px;margin-top:8px}.check input{flex:1}
+
+/* ---------- setup ---------- */
+.setup{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;overflow:hidden;
+  background:linear-gradient(165deg,var(--g9) 0%,var(--g7) 70%,#237a50 120%)}
+.setup .box{position:relative;z-index:2;max-width:480px}
+.steps{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:14px;font-weight:700;color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:6px}
+.steps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:13px}
+.steps .done b{background:var(--ok);color:#fff}.steps .now b{background:var(--gold);color:#2b1d00}.steps .now{color:var(--ink)}
+.steps hr{flex:1;border:0;height:2px;background:var(--line);margin:0}
+
+/* ---------- home ---------- */
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,45,30,.95);backdrop-filter:blur(8px);color:#f2f8f4;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role{background:var(--gold);color:#2b1d00;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800}
+header.top .btn{background:rgba(255,255,255,.14);box-shadow:none}
+.wrap{max-width:1120px;margin:0 auto;padding:24px}
+.welcome{position:relative;overflow:hidden;border-radius:24px;color:#f2f8f4;padding:32px 36px 78px;margin-bottom:22px;
+  background:linear-gradient(135deg,var(--g9),var(--g7) 70%,#237a50)}
+.welcome>.in{position:relative;z-index:2}
+.welcome h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+.welcome .wheat{height:90px}
+.welcome .sun{width:220px;height:220px;top:-70px;right:-60px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:4px 12px;font-size:14px}
+.tag b{font-weight:700}
+.alert{margin-top:16px;display:inline-block;background:var(--gold);color:#2b1d00;border-radius:12px;padding:8px 16px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);border-top:5px solid var(--c)}
+.kpi span{color:var(--muted);font-weight:700;font-size:14px}
+.kpi b{display:block;font-family:'Baloo 2',sans-serif;font-size:44px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+h3.sec{font-size:24px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.group{margin-bottom:28px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tcard{all:unset;box-sizing:border-box;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+button.tcard{cursor:pointer}
+button.tcard:hover{transform:translateY(-3px);border-color:var(--g5)}
+.tcard[aria-pressed="true"]{border-color:var(--g5);box-shadow:inset 0 0 0 2px var(--g5),var(--shadow)}
+.tcard:focus-visible{outline:3px solid var(--gold)}
+.thead{display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.25}
+.ticon{font-size:24px}
+.tnum{font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;line-height:1;margin-top:6px}
+.tnum small{font-family:'Mukta',sans-serif;font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:8px}
+.bar i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.b-a{background:var(--ok)}.b-p{background:var(--gold)}.b-r{background:var(--red)}
+.legend{display:flex;gap:4px 10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend b{color:var(--ink)}
+.addhint{font-size:13px;color:var(--g5);font-weight:700;margin-top:4px}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:28px;box-shadow:var(--shadow)}
+.panel h3{font-size:22px;margin-bottom:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.person{border:1.5px solid var(--line);border-radius:16px;padding:0 16px 16px}
+.person h4{margin:14px 0 0;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.state{font-size:13px;font-weight:800;border-radius:99px;padding:1px 10px}
+.state.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.state.off{background:var(--gold-bg)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:700px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:700;background:color-mix(in srgb,var(--line) 35%,var(--card))}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800;border-bottom:0}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.status.Pending{background:var(--gold-bg)}
+.status.Approved{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.status.Rejected{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.linkbtn,.okbtn{background:none;border:0;cursor:pointer;font-weight:700;padding:4px 6px}
+.linkbtn{color:var(--red)}.okbtn{color:var(--ok)}
+.act{display:flex;gap:6px}
+
+
+.whead{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.whead .sub{max-width:44em}
+.bal{background:linear-gradient(135deg,var(--g9),var(--g7));color:#f2f8f4;border-radius:18px;padding:14px 24px;min-width:200px}
+.bal span{font-size:14px;opacity:.85}.bal b{display:block;font-family:'Baloo 2',sans-serif;font-size:38px;line-height:1.1;font-weight:800}
+.calc{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.crow{display:grid;grid-template-columns:1fr 90px 120px 110px;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow input{min-height:42px;text-align:right}
+.cname{font-weight:700}.crate{color:var(--muted);font-size:14px;text-align:right}
+.csub{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--gold-bg);border-radius:14px;padding:12px 18px;margin-top:12px;font-weight:700}
+.total b{font-family:'Baloo 2',sans-serif;font-size:32px;font-weight:800}
+.payinfo{margin:14px 0 0;padding:14px 16px;border:1.5px dashed var(--g5);border-radius:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.payinfo b{font-size:18px;word-break:break-all}.payinfo small{color:var(--muted);flex-basis:100%}
+.prev{max-width:220px;max-height:220px;border-radius:12px;border:1px solid var(--line);margin-top:12px;display:block}
+a.btn{text-decoration:none}
+.mrow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:12px}
+.mrow label{margin:0;font-size:13px}.mrow input{font-weight:400;margin-top:4px}
+.mrow .linkbtn{min-height:48px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,20,13,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.mcard{background:var(--card);border-radius:24px;padding:34px 30px 28px;max-width:440px;width:100%;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
+.mcard h2{font-size:30px;margin:14px 0 8px}
+.mcard p{margin:6px 0;color:var(--muted)}.mcard p b{color:var(--ink)}
+.tick{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--g7),var(--g5));animation:tickin .7s .15s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 0 0 rgba(46,148,97,.5)}
+.tick.no{background:linear-gradient(135deg,#a83226,var(--red))}
+@keyframes tickin{from{transform:scale(0) rotate(-40deg)}60%{box-shadow:0 0 0 22px rgba(46,148,97,0)}to{transform:none}}
+@media(max-width:700px){.crow{grid-template-columns:1fr 90px;}.crate{display:none}.mrow{grid-template-columns:1fr}}
+
+.rv{opacity:0;animation:enter .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+
+@media(max-width:860px){
+  .auth{grid-template-columns:1fr}
+  .hero{padding:30px 24px 150px;min-height:420px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .welcome{padding:26px 22px 78px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div id="banner" class="banner hidden"></div>
+
+<!-- ============ AUTH ============ -->
+<section id="authView" class="auth hidden">
+  <div class="hero">
+    <div class="scene"><div class="sun"></div><div class="wheat" data-wheat="16"></div><div data-dots="14"></div></div>
+    <div class="in logo"><i>&#127806;</i> Fasal Rin Portal</div>
+    <div class="in">
+      <h1>Every crop loan, tracked from entry to approval.</h1>
+      <p>Register your branch once. Makers enter applications, checkers approve them, and the whole branch sees live status.</p>
+      <div class="chips"><span class="chip">Maker enters</span><span class="chip">Checker approves</span><span class="chip">Live status</span></div>
+    </div>
+    <div class="in"></div>
+  </div>
+  <div class="side">
+    <div class="box">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabLogin" aria-selected="true">Log in</button>
+        <button role="tab" id="tabReg" aria-selected="false">Register</button>
+      </div>
+
+      <div id="paneLogin">
+        <h2>Welcome back</h2>
+        <p class="sub">Log in with your mobile number and password.</p>
+        <form id="loginForm" autocomplete="off">
+          <label for="mobile">Mobile number</label>
+          <input id="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" required>
+          <button class="btn block" id="loginBtn" type="submit">Log in</button>
+        </form>
+        <div id="loginMsg"></div>
+        <details>
+          <summary>Check a mobile number</summary>
+          <div class="check">
+            <input id="checkMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" aria-label="Mobile number to check">
+            <button class="btn ghost sm" id="checkBtn" type="button" style="min-height:48px">Check</button>
+          </div>
+          <div id="checkMsg"></div>
+        </details>
+      </div>
+
+      <div id="paneReg" class="hidden">
+        <h2>Create your account</h2>
+        <p class="sub">Just a mobile number and a password. You add the branch details next.</p>
+        <form id="regForm" autocomplete="off">
+          <label for="rMobile">Mobile number</label>
+          <input id="rMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" required>
+          <label for="rPass">Password</label>
+          <input id="rPass" type="password" minlength="4" required>
+          <label for="rPass2">Confirm password</label>
+          <input id="rPass2" type="password" minlength="4" required>
+          <button class="btn block" id="regBtn" type="submit">Register</button>
+        </form>
+        <div id="regMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRANCH SETUP ============ -->
+<section id="setupView" class="setup hidden">
+  <div class="scene"><div class="sun"></div><div class="wheat" data-wheat="16"></div><div data-dots="14"></div></div>
+  <div class="box">
+    <div class="steps">
+      <span class="done"><b>&#10003;</b>Account</span><hr>
+      <span class="now"><b>2</b>Branch</span><hr>
+      <span><b>3</b>Home</span>
+    </div>
+    <h2>Tell us about your branch</h2>
+    <p class="sub">These details show on every application you create.</p>
+    <form id="setupForm" autocomplete="off">
+      <label for="sBank">Bank name</label><input id="sBank" required>
+      <label for="sRegion">Region name</label><input id="sRegion" required>
+      <label for="sBranch">Branch name</label><input id="sBranch" required>
+      <label for="sCode">Branch code</label><input id="sCode" required>
+      <button class="btn gold block" id="setupBtn" type="submit">Save and open home</button>
+    </form>
+    <div id="setupMsg"></div>
+    <p style="text-align:center;margin:16px 0 0"><button class="linkbtn" id="setupLogout" style="color:var(--muted)">Log out</button></p>
+  </div>
+</section>
+
+<!-- ============ HOME ============ -->
+<section id="homeView" class="hidden">
+  <header class="top">
+    <div class="logo"><i>&#127806;</i> Fasal Rin Portal</div>
+    <div class="who"><span class="role" id="roleBadge"></span><span id="whoami"></span><button class="btn sm" id="logoutBtn">Log out</button></div>
+  </header>
+
+  <div class="wrap">
+    <div class="welcome">
+      <div class="scene"><div class="sun"></div><div class="wheat" data-wheat="22"></div></div>
+      <div class="in">
+        <h2 id="greet"></h2>
+        <div class="tags" id="tags"></div>
+        <div id="alertBox"></div>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="group"><h3 class="sec">&#127793; Loan applications</h3><div class="types" id="loanTypes"></div></div>
+    <div class="group"><h3 class="sec">&#129534; Claim applications</h3><div class="types" id="claimTypes"></div></div>
+
+    <div class="panel" id="walletPanel">
+      <div class="whead">
+        <div><h3>Wallet and payments</h3>
+          <p class="sub">Enter how many applications your branch will submit. We work out the amount from our rate sheet. Pay once, upload the screenshot, and we credit your balance after we verify it.</p></div>
+        <div class="bal"><span>Your balance</span><b id="balAmt">&#8377;0</b></div>
+      </div>
+      <form id="payForm">
+        <div class="calc" id="calc"></div>
+        <div class="total"><span>Total to pay</span><b id="payTotal">&#8377;0</b></div>
+        <div class="payinfo" id="payInfo"></div>
+        <div class="fields">
+          <div><label for="pRef">UTR / reference number</label><input id="pRef" placeholder="From your payment app"></div>
+          <div><label for="pShot">Payment screenshot</label><input id="pShot" type="file" accept="image/*" required></div>
+        </div>
+        <img id="pPrev" class="prev hidden" alt="Screenshot preview">
+        <button class="btn gold" style="margin-top:18px" type="submit" id="payBtn">Submit payment for verification</button>
+      </form>
+      <div id="payMsg"></div>
+      <h4 style="margin:26px 0 10px;font-size:18px">Payment history</h4>
+      <div class="tablewrap"><table style="min-width:620px">
+        <thead><tr><th>Date</th><th>Applications</th><th class="num">Amount</th><th>Reference</th><th>Status</th></tr></thead>
+        <tbody id="payRows"></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" id="staffPanel">
+      <h3>Maker and checker access</h3>
+      <p class="sub">Add as many makers as your branch needs. There is one checker. Each logs in with their own mobile number and password.</p>
+      <form id="staffForm" autocomplete="off">
+        <div class="two">
+          <div class="person"><h4>Makers <span class="state off" id="mState">Not set</span></h4>
+            <div id="makerList"></div>
+            <button type="button" class="btn ghost sm" id="addMaker" style="margin-top:12px">+ Add another maker</button>
+          </div>
+          <div class="person"><h4>Checker <span class="state off" id="cState">Not set</span></h4>
+            <label for="cMob">Checker mobile number</label><input id="cMob" inputmode="numeric" maxlength="10">
+            <label for="cPw">Checker password</label><input id="cPw" type="text" autocomplete="off">
+          </div>
+        </div>
+        <button class="btn" style="margin-top:18px" type="submit" id="staffBtn">Save makers and checker</button>
+      </form>
+      <div id="staffMsg"></div>
+    </div>
+
+    <form class="panel" id="entryForm">
+      <h3>Add application: <span id="selectedName" style="color:var(--g5)">pick a type above</span></h3>
+      <div class="fields">
+        <div><label for="fName">Farmer name</label><input id="fName" required></div>
+        <div><label for="fMobile">Farmer mobile</label><input id="fMobile" inputmode="numeric" maxlength="10" required></div>
+        <div><label for="fAcc">Loan / KCC account no.</label><input id="fAcc" required></div>
+        <div><label for="fAmt">Amount (&#8377;)</label><input id="fAmt" type="number" min="0" step="any" required></div>
+      </div>
+      <button class="btn" style="margin-top:18px" type="submit" id="entryBtn">Save application</button>
+      <div id="entryMsg"></div>
+    </form>
+
+    <div class="toolbar">
+      <h3 class="sec" style="margin:0">Branch applications</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="filter" style="width:auto" aria-label="Filter by type"></select>
+        <select id="statusFilter" style="width:auto" aria-label="Filter by status">
+          <option value="all">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option>
+        </select>
+        <button class="btn ghost sm" id="refreshBtn">Refresh</button>
+        <button class="btn ghost sm" id="exportBtn">Download CSV</button>
+      </div>
+    </div>
+    <div id="listMsg"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Farmer</th><th>Account</th><th class="num">Amount</th><th>Status</th><th>Entered by</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mcard"><div class="tick" id="mTick">&#10003;</div><h2 id="mTitle"></h2><div id="mText"></div><button class="btn block" id="mOk">OK</button></div>
+</div>
+
+<script>
+const CONFIG = {
+  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxtZ7xqU7Z029sR3DS37adPBH3wQrKjpK5UC12FRODvKQa20LefdZkrbh4VKGcWMkZs/exec"
+};
+
+const TYPES = [
+  { id:"new",   group:"loan",  icon:"\u{1F331}", name:"New loan application" },
+  { id:"renew", group:"loan",  icon:"\u{1F501}", name:"Renewal loan application" },
+  { id:"r15",   group:"claim", icon:"\u{1F9FE}", name:"1.5% regular claim application" },
+  { id:"r3",    group:"claim", icon:"\u{1F9FE}", name:"3% regular claim application" },
+  { id:"a15",   group:"claim", icon:"\u{2795}",  name:"1.5% additional claim application" },
+  { id:"a3",    group:"claim", icon:"\u{2795}",  name:"3% additional claim application" }
+];
+const ROLE_NAME = { login:"Branch login", maker:"Maker", checker:"Checker" };
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => "\u20B9" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const digits = s => String(s ?? "").replace(/\D/g, "").slice(-10);
+const msg = (el, kind, text) => { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; };
+
+/* ---------------- scenery: wheat + floating grains ---------------- */
+function stalkSVG(){
+  let g = '<ellipse cx="17" cy="14" rx="4" ry="9" fill="#f2b134"/>';
+  for (let y = 30; y <= 90; y += 14)
+    g += `<ellipse cx="9" cy="${y}" rx="4" ry="8" transform="rotate(-28 9 ${y})" fill="#f2b134"/><ellipse cx="25" cy="${y}" rx="4" ry="8" transform="rotate(28 25 ${y})" fill="#e99b12"/>`;
+  return `<svg viewBox="0 0 34 220" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><path d="M17 220 C17 160 15 110 17 24" stroke="#8fb34a" stroke-width="3" fill="none"/>${g}</svg>`;
+}
+function buildScenery(){
+  document.querySelectorAll("[data-wheat]").forEach(el => {
+    const n = +el.dataset.wheat, h = el.clientHeight || 160, svg = stalkSVG();
+    el.innerHTML = Array.from({ length: n }, (_, i) => {
+      const left = (i / n) * 100 + Math.random() * 3, ht = h * (0.55 + Math.random() * 0.45);
+      return `<div class="stalk" style="left:${left}%;height:${ht}px;opacity:${0.55 + Math.random() * 0.45};animation-delay:${-Math.random() * 4.5}s;animation-duration:${3.6 + Math.random() * 2.4}s">${svg}</div>`;
+    }).join("");
+  });
+  document.querySelectorAll("[data-dots]").forEach(el => {
+    el.innerHTML = Array.from({ length: +el.dataset.dots }, () =>
+      `<span class="dot" style="left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 12}s"></span>`).join("");
+  });
+}
+
+/* password show/hide */
+document.querySelectorAll("input[type=password]").forEach(i => {
+  const w = document.createElement("div"); w.className = "pwrap";
+  i.parentNode.insertBefore(w, i); w.appendChild(i);
+  const b = document.createElement("button"); b.type = "button"; b.className = "eye"; b.textContent = "Show";
+  b.onclick = () => { const s = i.type === "password"; i.type = s ? "text" : "password"; b.textContent = s ? "Hide" : "Show"; };
+  w.appendChild(b);
+});
+
+/* ---------------- API ---------------- */
+async function api(action, data = {}){
+  let text = "";
+  try{
+    const res = await fetch(CONFIG.WEB_APP_URL, { method:"POST", redirect:"follow", body: JSON.stringify({ action, ...data }) });
+    text = await res.text();
+  }catch(e){
+    return { ok:false, error:"The browser could not reach the Google script. Open the Web app URL in a new tab: it should show {\"ok\":true...}. If it asks you to sign in, redeploy with 'Who has access' set to Anyone." };
+  }
+  try{ return JSON.parse(text); }
+  catch(e){
+    if (/accounts\.google|sign in|ServiceLogin/i.test(text))
+      return { ok:false, error:"The script is not public. In Apps Script go to Deploy > Manage deployments > Edit, set 'Who has access' to Anyone, then Deploy." };
+    return { ok:false, error:"The script sent an unexpected reply: " + text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160) };
+  }
+}
+let me = null, cred = null, selected = null, APPS = [];
+const call = (action, data = {}) => api(action, { ...cred, ...data });
+const canAdd = () => me && me.role !== "checker";
+
+/* ---------------- routing ---------------- */
+function show(name){
+  ["auth", "setup", "home"].forEach(v => $(v + "View").classList.add("hidden"));
+  const el = $(name + "View"); el.classList.remove("hidden");
+  if (!REDUCED){ el.classList.remove("view-enter"); void el.offsetWidth; el.classList.add("view-enter"); }
+  window.scrollTo(0, 0);
+  buildScenery();
+}
+function route(){
+  if (!me) return show("auth");
+  if (me.role === "login" && !me.branch) return show("setup");
+  show("home"); renderHome();
+}
+
+/* ---------------- auth ---------------- */
+function showTab(t){
+  $("tabLogin").setAttribute("aria-selected", t === "login"); $("tabReg").setAttribute("aria-selected", t === "reg");
+  $("paneLogin").classList.toggle("hidden", t !== "login"); $("paneReg").classList.toggle("hidden", t !== "reg");
+}
+$("tabLogin").onclick = () => showTab("login");
+$("tabReg").onclick = () => showTab("reg");
+
+async function doLogin(mobile, password, target){
+  const r = await api("login", { mobile, password });
+  if (!r.ok){ msg(target, "err", r.error); return false; }
+  me = r.user; cred = { mobile: me.mobile, password };
+  sessionStorage.setItem("frp_cred", JSON.stringify(cred));
+  route(); return true;
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("loginBtn").disabled = true; msg("loginMsg", "info", "Checking...");
+  await doLogin(digits($("mobile").value), $("password").value, "loginMsg");
+  $("loginBtn").disabled = false;
+});
+
+$("regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = digits($("rMobile").value), p = $("rPass").value;
+  if (m.length !== 10) return msg("regMsg", "err", "Enter a 10-digit mobile number.");
+  if (p !== $("rPass2").value) return msg("regMsg", "err", "The two passwords do not match.");
+  $("regBtn").disabled = true; msg("regMsg", "info", "Creating your account...");
+  const r = await api("register", { mobile: m, password: p });
+  if (!r.ok){ $("regBtn").disabled = false; return msg("regMsg", "err", r.error); }
+  await doLogin(m, p, "regMsg");
+  $("regBtn").disabled = false; e.target.reset(); msg("regMsg", "", "");
+});
+
+$("checkBtn").addEventListener("click", async () => {
+  const m = digits($("checkMobile").value);
+  if (m.length !== 10) return msg("checkMsg", "err", "Enter a 10-digit mobile number.");
+  msg("checkMsg", "info", "Checking...");
+  const r = await api("checkMobile", { mobile: m });
+  if (!r.ok) return msg("checkMsg", "err", r.error);
+  if (!r.found) return msg("checkMsg", "err", "This number is not registered. Use Register to add it.");
+  msg("checkMsg", "ok", r.branch ? `Registered as ${ROLE_NAME[r.role].toLowerCase()} for ${r.branch.branch} branch (code ${r.branch.code}), ${r.branch.bank}.`
+                                 : `Registered as ${ROLE_NAME[r.role].toLowerCase()}. Branch setup is not finished yet.`);
+});
+
+function logout(){
+  sessionStorage.removeItem("frp_cred"); me = cred = selected = null; APPS = []; WALLET = null; $("calc").dataset.built = ""; $("modal").classList.add("hidden");
+  $("password").value = ""; msg("loginMsg", "", ""); showTab("login"); route();
+}
+$("logoutBtn").onclick = logout; $("setupLogout").onclick = logout;
+
+/* ---------------- branch setup ---------------- */
+$("setupForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("setupBtn").disabled = true; msg("setupMsg", "info", "Saving...");
+  const r = await call("saveBranch", { bank:$("sBank").value, region:$("sRegion").value, branch:$("sBranch").value, code:$("sCode").value });
+  $("setupBtn").disabled = false;
+  if (!r.ok) return msg("setupMsg", "err", r.error);
+  me = r.user; msg("setupMsg", "", ""); route();
+});
+
+/* ---------------- home ---------------- */
+function countUp(el, to){
+  if (REDUCED || !to){ el.textContent = to; return; }
+  const t0 = performance.now(), dur = 900;
+  (function step(t){
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+const stat = name => {
+  const a = APPS.filter(x => !name || x.type === name);
+  const c = s => a.filter(x => x.status === s).length;
+  return { total: a.length, p: c("Pending"), a: c("Approved"), r: c("Rejected") };
+};
+
+async function renderHome(){
+  const b = me.branch;
+  $("roleBadge").textContent = ROLE_NAME[me.role]; $("whoami").textContent = me.mobile;
+  $("greet").textContent = { login:"Branch dashboard", maker:"Maker desk", checker:"Checker desk" }[me.role] + " \u2022 " + b.branch;
+  $("tags").innerHTML = [["Bank", b.bank], ["Region", b.region], ["Branch code", b.code]].map(([k, v]) => `<span class="tag">${k}: <b>${esc(v)}</b></span>`).join("") + (me.role === "login" ? '<span class="tag" id="balTag">Balance: <b>\u20B9\u2026</b></span>' : "");
+  $("filter").innerHTML = '<option value="all">All types</option>' + TYPES.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+  $("entryForm").classList.toggle("hidden", !canAdd());
+  $("staffPanel").classList.toggle("hidden", me.role !== "login");
+  $("walletPanel").classList.toggle("hidden", me.role !== "login");
+  if (me.role === "login") fillStaff();
+  await loadApps();
+  if (me.role === "login") await loadWallet();
+}
+
+let MAKERS = [];
+function renderMakers(){
+  $("makerList").innerHTML = MAKERS.map((m, i) => `<div class="mrow">
+    <label>Maker ${i + 1} mobile<input data-k="mobile" data-i="${i}" inputmode="numeric" maxlength="10" value="${esc(m.mobile)}"></label>
+    <label>Password<input data-k="password" data-i="${i}" autocomplete="off" value="${esc(m.password)}"></label>
+    <button type="button" class="linkbtn" data-rm="${i}" aria-label="Remove maker ${i + 1}">Remove</button></div>`).join("")
+    || '<p class="sub" style="margin-top:12px">No makers yet. Add the first one.</p>';
+  document.querySelectorAll("#makerList input").forEach(inp => inp.oninput = () => { MAKERS[+inp.dataset.i][inp.dataset.k] = inp.value; });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { MAKERS.splice(+b.dataset.rm, 1); renderMakers(); });
+}
+$("addMaker").onclick = () => { MAKERS.push({ mobile:"", password:"" }); renderMakers(); const l = document.querySelectorAll("#makerList input"); l[l.length - 2].focus(); };
+
+function fillStaff(){
+  const s = me.staff || { makers:[], checker:{} };
+  MAKERS = s.makers.map(m => ({ ...m }));
+  if (!MAKERS.length) MAKERS = [{ mobile:"", password:"" }];
+  renderMakers();
+  $("cMob").value = s.checker.mobile || ""; $("cPw").value = s.checker.password || "";
+  const nm = s.makers.length, ck = !!(s.checker.mobile && s.checker.password);
+  $("mState").textContent = nm ? nm + " active" : "Not set"; $("mState").className = "state " + (nm ? "on" : "off");
+  $("cState").textContent = ck ? "Active" : "Not set"; $("cState").className = "state " + (ck ? "on" : "off");
+}
+
+$("staffForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("staffBtn").disabled = true; msg("staffMsg", "info", "Saving...");
+  const makers = MAKERS.filter(m => m.mobile.trim() || m.password.trim());
+  const r = await call("saveStaff", { makers, checker:{ mobile:$("cMob").value, password:$("cPw").value } });
+  $("staffBtn").disabled = false;
+  if (!r.ok) return msg("staffMsg", "err", r.error);
+  me = r.user; fillStaff(); msg("staffMsg", "ok", "Saved. Makers and the checker can now log in with their own mobile number and password.");
+});
+
+/* ---------------- wallet ---------------- */
+let WALLET = null;
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", 0.75));
+    };
+    img.onerror = () => rej(new Error("That file is not a readable image."));
+    img.src = url;
+  });
+}
+function readCounts(){
+  const c = {}; document.querySelectorAll("[data-c]").forEach(i => c[i.dataset.c] = Math.max(0, Math.floor(+i.value || 0))); return c;
+}
+function updateTotal(){
+  if (!WALLET) return;
+  const c = readCounts(); let total = 0;
+  TYPES.forEach(t => { const sub = c[t.id] * (WALLET.rates[t.id] || 0); total += sub; document.querySelector(`[data-sub="${t.id}"]`).textContent = inr(sub); });
+  total = Math.round(total * 100) / 100;
+  $("payTotal").textContent = inr(total);
+  const l = $("upiLink");
+  if (l) l.href = `upi://pay?pa=${encodeURIComponent(WALLET.pay.upi)}&pn=${encodeURIComponent(WALLET.pay.name)}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Fasal Rin " + me.branch.code)}`;
+  return total;
+}
+function renderWallet(){
+  $("balAmt").textContent = inr(WALLET.balance);
+  const bt = $("balTag"); if (bt) bt.innerHTML = `Balance: <b>${inr(WALLET.balance)}</b>`;
+  if (!$("calc").dataset.built){
+    $("calc").dataset.built = "1";
+    $("calc").innerHTML = TYPES.map(t => `<div class="crow"><span class="cname">${t.icon} ${t.name}</span>
+      <input type="number" min="0" step="1" inputmode="numeric" data-c="${t.id}" placeholder="0" aria-label="Number of ${t.name}s">
+      <span class="crate">\u00D7 ${inr(WALLET.rates[t.id] ?? 0)}</span><span class="csub" data-sub="${t.id}">${inr(0)}</span></div>`).join("");
+    document.querySelectorAll("[data-c]").forEach(i => i.oninput = updateTotal);
+  }
+  const p = WALLET.pay, ok = p.upi && !/^YOUR/i.test(p.upi);
+  $("payInfo").innerHTML = ok
+    ? `<span>Pay to UPI ID</span><b>${esc(p.upi)}</b><button type="button" class="btn ghost sm" id="copyUpi">Copy</button><a class="btn gold sm" id="upiLink" href="#">Open UPI app</a><small>Pay exactly the total shown above, then upload the screenshot.</small>`
+    : '<span class="msg info" style="margin:0">Payment details are not set up yet. Please contact the admin.</span>';
+  if (ok) $("copyUpi").onclick = async e => { try{ await navigator.clipboard.writeText(p.upi); e.target.textContent = "Copied"; }catch(_){ e.target.textContent = "Select and copy"; } };
+  updateTotal();
+  const label = { Pending:"Waiting for admin", Verified:"Verified", Rejected:"Rejected" };
+  $("payRows").innerHTML = WALLET.payments.length ? WALLET.payments.map(x => {
+    const items = TYPES.filter(t => x.counts[t.id]).map(t => `${x.counts[t.id]} \u00D7 ${t.name.replace(" application", "")}`).join("<br>");
+    return `<tr><td>${new Date(x.date).toLocaleDateString("en-IN")}</td><td>${items}</td><td class="num">${inr(x.amount)}</td><td>${esc(x.ref) || "-"}</td>
+      <td><span class="status ${x.status === "Verified" ? "Approved" : x.status}">${label[x.status]}</span>${x.note ? `<br><small style="color:var(--muted)">${esc(x.note)}</small>` : ""}</td></tr>`;
+  }).join("") : '<tr><td colspan="5" class="empty">No payments yet.</td></tr>';
+}
+async function loadWallet(){
+  const r = await call("walletInfo");
+  if (!r.ok){ msg("payMsg", "err", r.error); return; }
+  WALLET = r; renderWallet(); showNotices(r.notices);
+}
+$("pShot").addEventListener("change", e => {
+  const f = e.target.files[0], im = $("pPrev");
+  if (!f){ im.classList.add("hidden"); return; }
+  im.src = URL.createObjectURL(f); im.classList.remove("hidden");
+});
+$("payForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const total = updateTotal();
+  if (!total) return msg("payMsg", "err", "Enter the number of applications first.");
+  const f = $("pShot").files[0]; if (!f) return msg("payMsg", "err", "Upload the payment screenshot.");
+  $("payBtn").disabled = true; msg("payMsg", "info", "Uploading screenshot...");
+  let image; try{ image = await shrink(f); }catch(err){ $("payBtn").disabled = false; return msg("payMsg", "err", err.message); }
+  const r = await call("submitPayment", { counts: readCounts(), ref: $("pRef").value, image });
+  $("payBtn").disabled = false;
+  if (!r.ok) return msg("payMsg", "err", r.error);
+  e.target.reset(); $("pPrev").classList.add("hidden");
+  msg("payMsg", "ok", `Payment of ${inr(r.amount)} submitted. Waiting for the admin to verify it. Log in again later to see the result.`);
+  await loadWallet();
+});
+
+/* popup when the admin has verified (or rejected) a payment */
+function showNotices(list){
+  if (!list || !list.length) return;
+  const ok = list.filter(x => x.status === "Verified"), no = list.filter(x => x.status === "Rejected");
+  const sum = ok.reduce((a, x) => a + x.amount, 0);
+  $("mTick").className = "tick" + (ok.length ? "" : " no"); $("mTick").textContent = ok.length ? "\u2713" : "!";
+  $("mTitle").textContent = ok.length ? "Payment received" : "Payment not verified";
+  $("mText").innerHTML =
+    (ok.length ? `<p>We received your payment of <b>${inr(sum)}</b>. The balance has been credited to your account.</p><p>Your balance is now <b>${inr(WALLET.balance)}</b>.</p>` : "") +
+    no.map(x => `<p>Your payment of <b>${inr(x.amount)}</b> could not be verified${x.note ? ": " + esc(x.note) : ""}. Please submit it again.</p>`).join("");
+  $("modal").classList.remove("hidden"); $("mOk").focus();
+  $("mOk").onclick = async () => { $("modal").classList.add("hidden"); await call("ackNotices", { ids: list.map(x => x.id) }); };
+}
+
+async function loadApps(){
+  const r = await call("listApps");
+  if (!r.ok){ msg("listMsg", "err", r.error); if (/expired/i.test(r.error)) logout(); return; }
+  msg("listMsg", "", "");
+  APPS = r.apps.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  renderStats(); renderRows();
+}
+
+function renderStats(){
+  const all = stat();
+  $("kpis").innerHTML = [["Total applications", all.total, "var(--g5)"], ["Pending", all.p, "var(--gold)"], ["Approved", all.a, "var(--ok)"], ["Rejected", all.r, "var(--red)"]]
+    .map(([k, v, c], i) => `<div class="kpi rv" style="--c:${c};--i:${i}"><span>${k}</span><b data-n="${v}">0</b></div>`).join("");
+  document.querySelectorAll("[data-n]").forEach(el => countUp(el, +el.dataset.n));
+  $("alertBox").innerHTML = me.role === "checker" && all.p ? `<span class="alert">${all.p} application${all.p > 1 ? "s" : ""} waiting for your review</span>` : "";
+
+  const card = (t, i) => {
+    const s = stat(t.name), pc = n => s.total ? (n / s.total * 100) : 0;
+    const tag = canAdd() ? "button" : "div";
+    return `<${tag} ${canAdd() ? 'type="button"' : ""} class="tcard rv" style="--i:${i + 3}" data-id="${t.id}" aria-pressed="${selected === t.id}">
+      <span class="thead"><span class="ticon">${t.icon}</span><span>${t.name}</span></span>
+      <span class="tnum"><span data-n="${s.total}">0</span><small>created</small></span>
+      <span class="bar"><i class="b-a" data-w="${pc(s.a)}"></i><i class="b-p" data-w="${pc(s.p)}"></i><i class="b-r" data-w="${pc(s.r)}"></i></span>
+      <span class="legend"><span>Approved <b>${s.a}</b></span><span>Pending <b>${s.p}</b></span><span>Rejected <b>${s.r}</b></span></span>
+      ${canAdd() ? '<span class="addhint">Tap to add one</span>' : ""}
+    </${tag}>`;
+  };
+  $("loanTypes").innerHTML  = TYPES.filter(t => t.group === "loan").map(card).join("");
+  $("claimTypes").innerHTML = TYPES.filter(t => t.group === "claim").map(card).join("");
+  document.querySelectorAll(".tcard [data-n]").forEach(el => countUp(el, +el.dataset.n));
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%")));
+  if (canAdd()) document.querySelectorAll("button.tcard").forEach(b => b.onclick = () => {
+    selected = b.dataset.id;
+    $("selectedName").textContent = TYPES.find(t => t.id === selected).name;
+    document.querySelectorAll("button.tcard").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("entryForm").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); $("fName").focus({ preventScroll: true });
+  });
+}
+
+$("entryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!selected) return msg("entryMsg", "err", "Pick an application type above first.");
+  const fm = digits($("fMobile").value);
+  if (fm.length !== 10) return msg("entryMsg", "err", "Farmer mobile must be 10 digits.");
+  $("entryBtn").disabled = true; msg("entryMsg", "info", "Saving...");
+  const r = await call("addApp", { type:selected, farmer:$("fName").value, fmobile:fm, acc:$("fAcc").value, amount:$("fAmt").value });
+  $("entryBtn").disabled = false;
+  if (!r.ok) return msg("entryMsg", "err", r.error);
+  e.target.reset(); msg("entryMsg", "ok", "Application saved. It is waiting for the checker.");
+  await loadApps();
+});
+
+function renderRows(){
+  const f = $("filter").value || "all", s = $("statusFilter").value;
+  const name = f === "all" ? null : TYPES.find(t => t.id === f).name;
+  const list = APPS.filter(x => (!name || x.type === name) && (s === "all" || x.status === s));
+  $("rows").innerHTML = list.length ? list.map(x => {
+    const del = canAdd() && x.status === "Pending" ? `<button class="linkbtn" data-del="${esc(x.id)}">Delete</button>` : "";
+    const rev = me.role === "checker" && x.status === "Pending"
+      ? `<button class="okbtn" data-st="Approved" data-id="${esc(x.id)}">Approve</button><button class="linkbtn" data-st="Rejected" data-id="${esc(x.id)}">Reject</button>` : "";
+    return `<tr><td>${new Date(x.date).toLocaleDateString("en-IN")}</td><td>${esc(x.type)}</td>
+      <td>${esc(x.farmer)}<br><small style="color:var(--muted)">${esc(x.fmobile)}</small></td><td>${esc(x.acc)}</td>
+      <td class="num">${inr(x.amount)}</td><td><span class="status ${x.status}">${x.status}</span></td>
+      <td>${esc(x.by)}<br><small style="color:var(--muted)">${ROLE_NAME[x.role] || ""}</small></td><td><div class="act">${del}${rev}</div></td></tr>`;
+  }).join("") : '<tr><td colspan="8" class="empty">No applications here yet.</td></tr>';
+  $("foot").innerHTML = list.length ? `<tr><td colspan="8">${list.length} application${list.length > 1 ? "s" : ""} shown</td></tr>` : "";
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this application?")) return;
+    const r = await call("deleteApp", { id:b.dataset.del }); if (!r.ok) msg("listMsg", "err", r.error); await loadApps();
+  });
+  document.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const r = await call("setStatus", { id:b.dataset.id, status:b.dataset.st }); if (!r.ok) msg("listMsg", "err", r.error); await loadApps();
+  });
+}
+$("filter").addEventListener("change", renderRows);
+$("statusFilter").addEventListener("change", renderRows);
+$("refreshBtn").addEventListener("click", loadApps);
+
+$("exportBtn").addEventListener("click", () => {
+  const b = me.branch, q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ["Date","Bank","Region","Branch","Branch code","Type","Farmer","Farmer mobile","Account","Amount","Status","Entered by"];
+  const lines = APPS.map(x => [new Date(x.date).toLocaleDateString("en-IN"), b.bank, b.region, b.branch, b.code, x.type, x.farmer, x.fmobile, x.acc, x.amount, x.status, x.by].map(q).join(","));
+  const blob = new Blob([[head.map(q).join(","), ...lines].join("\n")], { type:"text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `fasal-rin-${b.code}-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+});
+
+/* ---------------- start ---------------- */
+(async function init(){
+  buildScenery();
+  const s = sessionStorage.getItem("frp_cred");
+  if (s){ const c = JSON.parse(s); if (await doLogin(c.mobile, c.password, "loginMsg")) return; sessionStorage.removeItem("frp_cred"); }
+  show("auth");
+  const t = await api("ping");
+  if (!t.ok){ const bn = $("banner"); bn.textContent = "Server problem: " + t.error; bn.classList.remove("hidden"); }
+  else if (t.ok && t.error) { /* unreachable */ }
+})();
+</script>
+</body>
+</html>
