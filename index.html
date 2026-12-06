@@ -100,9 +100,17 @@ tr:last-child td{border:0}th{font-size:13px;color:var(--muted);font-weight:700;b
 .step button{width:48px;font-size:22px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--g5) 12%,transparent);color:var(--g5);cursor:pointer;transition:background .15s,transform .1s}
 .step button:first-child{border-radius:12px 0 0 12px}.step button:last-child{border-radius:0 12px 12px 0}.step button:active{transform:scale(.9);background:var(--g5);color:#fff}
 .pill{display:inline-block;background:color-mix(in srgb,var(--g5) 14%,transparent);color:var(--g5);padding:6px 16px;border-radius:999px;font-weight:700;margin:4px 0 14px}.pill.bump{animation:pop .3s}
-.pay{margin-top:22px;text-align:center;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);animation:pop .5s both}
-.pay .amt{font-family:'Baloo 2',sans-serif;font-size:44px;font-weight:800}
-#qrbox{display:inline-block;padding:12px;background:#fff;border-radius:14px;margin:10px 0}.pay a{display:block;color:var(--g5);font-weight:700;margin-bottom:14px}
+.links{display:flex;justify-content:center;gap:18px;margin:16px 0 0}
+.skel{grid-column:1/-1;height:84px;border-radius:16px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 40%,var(--card)) 50%,var(--line) 75%);background-size:200% 100%;animation:shine 1.2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+a.btn{text-decoration:none}
+.pay{margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;padding:26px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--gold);border-radius:20px;box-shadow:var(--shadow);animation:pop .5s both}
+.pay.done{display:block;text-align:center;border-top-color:var(--ok)}
+.pay-qr{text-align:center}#qrbox{display:inline-block;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;line-height:0}
+.pay .amt{font-family:'Baloo 2',sans-serif;font-size:52px;font-weight:800;line-height:1;color:var(--g5);margin:2px 0 14px}
+.lines{list-style:none;margin:0 0 14px;padding:0;border-top:1px dashed var(--line)}.lines li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.how{margin:0 0 4px;padding-left:20px;color:var(--muted);font-size:15px}.how b{color:var(--ink)}
+@media(max-width:700px){.pay{grid-template-columns:1fr;gap:18px}}
 .tick{width:64px;height:64px}.tick circle,.tick path{fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .7s .1s forwards}
 .tick path{stroke-dasharray:50;stroke-dashoffset:50;animation-delay:.6s}
 .ovl{position:fixed;inset:0;background:#10201cb8;display:grid;place-items:center;padding:16px;z-index:50;animation:fade .2s both}
@@ -149,7 +157,7 @@ tr:last-child td{border:0}th{font-size:13px;color:var(--muted);font-weight:700;b
       <div class="pair"><div><label for="ci">Checker mobile number</label><input id="ci" inputmode="numeric" maxlength="10"></div><div><label for="cp">Checker password</label><input id="cp" type="password"></div><span></span></div>
       <button class="btn gold block" id="setupBtn">Save details</button>
     </form><div id="setupMsg"></div>
-    <p style="text-align:center;margin:16px 0 0"><button class="linkbtn" id="backBtn">Back to dashboard</button><button class="linkbtn" id="setupLogout">Log out</button></p>
+    <p class="links"><button class="linkbtn" id="backBtn">Back to dashboard</button><button class="linkbtn" id="setupLogout">Log out</button></p>
   </div>
 </section>
 
@@ -173,7 +181,7 @@ tr:last-child td{border:0}th{font-size:13px;color:var(--muted);font-weight:700;b
       <div class="group"><h3 class="sec">🌱 Loan applications</h3><div class="types" id="loanB"></div></div>
       <div class="group"><h3 class="sec">🧾 Claim applications</h3><div class="types" id="claimB"></div></div>
       <p class="pill" id="cnt">0 applications selected</p><br>
-      <button class="btn gold" id="qr">Get payment QR</button><div id="bm"></div><div id="pay" class="hidden"></div>
+      <button class="btn gold" id="qr">Get payment QR</button><div id="bm"></div><div id="pay" class="pay hidden"></div>
     </div>
   </div>
 </section>
@@ -195,7 +203,7 @@ const inr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigi
 const digits = s => String(s ?? '').replace(/\D/g, '').slice(0, 10);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg = (el, kind, t) => { $(el).innerHTML = t ? `<div class="msg ${kind}">${esc(t)}</div>` : ''; };
-let tok = localStorage.getItem('tok'), prof = null, bal = null;
+let tok = localStorage.getItem('tok'), prof = null, bal = null, dash = null, shown = '';
 
 /* scenery */
 function stalkSVG() {
@@ -248,11 +256,12 @@ function show(v) {
 }
 async function route() {
   if (!tok) return show('auth');
-  try { prof = (await call('profile')).profile; } catch (e) { msg('loginMsg', 'err', e.message); return show('auth'); }
+  try { const j = await call('home'); prof = j.profile; dash = j.dash || null; } catch (e) { msg('loginMsg', 'err', e.message); return show('auth'); }
   if (!prof.complete) { fillDetails(); return show('setup'); }
-  show('home'); renderHome(); tab('dash');
+  goHome();
 }
-function logout() { tok = prof = null; localStorage.removeItem('tok'); $('password').value = ''; msg('loginMsg', '', ''); route(); }
+function goHome() { show('home'); renderHome(); tab('dash'); }
+function logout() { tok = prof = dash = null; shown = ''; localStorage.removeItem('tok'); $('password').value = ''; msg('loginMsg', '', ''); route(); }
 $('logoutBtn').onclick = $('setupLogout').onclick = logout;
 
 /* auth */
@@ -287,13 +296,13 @@ function fillDetails() {
   $('steps').classList.toggle('hidden', !!p.complete); $('backBtn').classList.toggle('hidden', !p.complete);
 }
 $('addMk').onclick = () => addMaker({ id: '', pw: '' });
-$('backBtn').onclick = route;
+$('backBtn').onclick = goHome;
 $('setupForm').onsubmit = e => {
   e.preventDefault();
   run($('setupBtn'), 'setupMsg', async () => {
     const makers = $$('.mrow').map(r => { const i = r.querySelectorAll('input'); return { id: digits(i[0].value), pw: i[1].value }; });
     const d = { bank: $('bk').value, region: $('rg').value, branchName: $('bn').value, branchCode: $('bc').value, makers, checker: { id: digits($('ci').value), pw: $('cp').value } };
-    prof = (await call('saveProfile', { d })).profile; toast('Details saved'); await route();
+    prof = (await call('saveProfile', { d })).profile; toast('Details saved'); goHome();
   });
 };
 $('detBtn').onclick = () => { fillDetails(); show('setup'); };
@@ -312,18 +321,22 @@ function tab(t) {
 $$('#nav button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('refresh').onclick = loadDash;
 
+function drawDash(j) {
+  const s = JSON.stringify(j); if (s === shown) return; shown = s; bal = j.bal;
+  const sum = (ks, f) => ks.reduce((a, k) => a + bal[k][f], 0), all = TYPES.map(t => t.id);
+  $('kpis').innerHTML = [['Loan available', sum(ids('loan'), 'avail'), 'var(--g5)'], ['Claim available', sum(ids('claim'), 'avail'), 'var(--gold)'], ['Used', sum(all, 'used'), 'var(--red)'], ['Total bought', sum(all, 'total'), 'var(--ok)']]
+    .map(([k, v, c], i) => `<div class="kpi rv" style="--c:${c};--i:${i}"><span>${k}</span><b data-n="${v}">0</b></div>`).join('');
+  const card = (t, i) => { const b = bal[t.id]; return `<div class="tcard rv" style="--i:${i + 3}"><span class="thead"><span class="ticon">${t.icon}</span><span>${t.name}</span></span><span class="tnum"><span data-n="${b.avail}">0</span><small>available</small></span><span class="legend"><span>Used <b>${b.used}</b></span><span>Total <b>${b.total}</b></span></span></div>`; };
+  $('loanT').innerHTML = TYPES.filter(t => t.group === 'loan').map(card).join(''); $('claimT').innerHTML = TYPES.filter(t => t.group === 'claim').map(card).join('');
+  $('rows').innerHTML = j.history.length ? j.history.map(h => `<tr><td>${esc(h.date)}</td><td>${Object.entries(h.items || {}).map(([k, n]) => `${LBL[k]} × ${n}`).join('<br>') || '-'}</td><td class="num">${inr(h.amount)}</td><td><span class="status ${h.status === 'Verified' ? 'ok' : h.status === 'Rejected' ? 'bad' : 'wait'}">${esc(h.status)}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">No payments yet. Open Buy applications to add balance.</td></tr>';
+  countUp();
+}
+/* shows saved numbers instantly, then refreshes quietly in the background */
 async function loadDash() {
-  try {
-    const j = await call('dashboard'); bal = j.bal; msg('pmsg', '', '');
-    const sum = (ks, f) => ks.reduce((a, k) => a + bal[k][f], 0), all = TYPES.map(t => t.id);
-    $('kpis').innerHTML = [['Loan available', sum(ids('loan'), 'avail'), 'var(--g5)'], ['Claim available', sum(ids('claim'), 'avail'), 'var(--gold)'], ['Used', sum(all, 'used'), 'var(--red)'], ['Total bought', sum(all, 'total'), 'var(--ok)']]
-      .map(([k, v, c], i) => `<div class="kpi rv" style="--c:${c};--i:${i}"><span>${k}</span><b data-n="${v}">0</b></div>`).join('');
-    const card = (t, i) => { const b = bal[t.id]; return `<div class="tcard rv" style="--i:${i + 3}"><span class="thead"><span class="ticon">${t.icon}</span><span>${t.name}</span></span><span class="tnum"><span data-n="${b.avail}">0</span><small>available</small></span><span class="legend"><span>Used <b>${b.used}</b></span><span>Total <b>${b.total}</b></span></span></div>`; };
-    $('loanT').innerHTML = TYPES.filter(t => t.group === 'loan').map(card).join(''); $('claimT').innerHTML = TYPES.filter(t => t.group === 'claim').map(card).join('');
-    $('rows').innerHTML = j.history.length ? j.history.map(h => `<tr><td>${esc(h.date)}</td><td>${Object.entries(h.items || {}).map(([k, n]) => `${LBL[k]} × ${n}`).join('<br>') || '-'}</td><td class="num">${inr(h.amount)}</td><td><span class="status ${h.status === 'Verified' ? 'ok' : h.status === 'Rejected' ? 'bad' : 'wait'}">${esc(h.status)}</span></td></tr>`).join('')
-      : '<tr><td colspan="4" class="empty">No payments yet. Open Buy applications to add balance.</td></tr>';
-    countUp();
-  } catch (e) { msg('pmsg', 'err', e.message); }
+  if (dash) drawDash(dash); else { $('kpis').innerHTML = '<div class="skel"></div>'; shown = ''; }
+  try { dash = await call('dashboard'); msg('pmsg', '', ''); drawDash(dash); }
+  catch (e) { if (!dash) msg('pmsg', 'err', e.message); }
 }
 
 /* buy */
@@ -334,6 +347,7 @@ function renderBuy() {
   $$('#buyTab .step').forEach(w => { const i = w.querySelector('input'); i.oninput = upd; w.querySelectorAll('button').forEach(b => b.onclick = () => { i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +b.dataset.d); upd(); }); });
 }
 function upd() {
+  $('pay').classList.add('hidden');
   const n = $$('#buyTab input[data-k]').reduce((a, i) => a + (Math.max(0, parseInt(i.value, 10)) || 0), 0), c = $('cnt');
   c.textContent = n + (n === 1 ? ' application selected' : ' applications selected'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
 }
@@ -347,15 +361,21 @@ function confirmPaid(amt) {
 }
 $('qr').onclick = () => run($('qr'), 'bm', async () => {
   const qty = {}; $$('#buyTab input[data-k]').forEach(i => qty[i.dataset.k] = parseInt(i.value, 10) || 0);
-  const o = await call('order', { qty }), uri = `upi://pay?pa=${UPI}&pn=${encodeURIComponent(PAYEE)}&am=${Number(o.amount).toFixed(2)}&cu=INR&tn=${o.id}`;
-  msg('bm', '', ''); const p = $('pay'); p.classList.remove('hidden');
-  p.innerHTML = `<div class="sub">Amount to pay</div><div class="amt">${esc(inr(o.amount))}</div><div id="qrbox"></div><a href="${uri}">Open in UPI app</a><button class="btn gold" id="pd">I have paid</button><div id="pm"></div>`;
+  const o = await call('order', { qty }), uri = `upi://pay?pa=${UPI}&pn=${encodeURIComponent(PAYEE)}&am=${Number(o.amount).toFixed(2)}&cu=INR&tn=${o.id}`, amt = esc(inr(o.amount));
+  msg('bm', '', ''); const p = $('pay'); p.className = 'pay';
+  p.innerHTML = `<div class="pay-qr"><div id="qrbox"></div><br><a class="btn ghost sm" href="${uri}">Open in UPI app</a></div>
+    <div><div class="sub">Amount to pay</div><div class="amt">${amt}</div>
+    <ul class="lines">${TYPES.filter(t => qty[t.id] > 0).map(t => `<li><span>${t.name}</span><b>× ${qty[t.id]}</b></li>`).join('')}</ul>
+    <ol class="how"><li>Scan the QR, or open it in your UPI app.</li><li>Pay exactly <b>${amt}</b>.</li><li>Come back here and tap “I have paid”.</li></ol>
+    <button class="btn gold block" id="pd">I have paid</button><div id="pm"></div></div>`;
   new QRCode($('qrbox'), { text: uri, width: 220, height: 220 }); p.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
   $('pd').onclick = () => run($('pd'), 'pm', async () => {
     if (!await confirmPaid(o.amount)) { msg('pm', '', ''); return; }
     await call('paid', { id: o.id });
+    $$('#buyTab input[data-k]').forEach(i => i.value = ''); upd();
+    p.className = 'pay done';
     p.innerHTML = '<svg class="tick" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-17"/></svg><p><b>Payment submitted.</b><br>Once we verify it, your balance will be updated. Please check your dashboard after some time.</p>';
-    toast('Payment submitted'); $$('#buyTab input[data-k]').forEach(i => i.value = ''); upd();
+    toast('Payment submitted'); dash = null;
   });
 });
 
