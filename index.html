@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FASAL RIN Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#10251b;--muted:#587064;--paper:#f2f6ef;--card:#fff;--line:#d8e2d9;--g9:#0b2d1e;--g7:#14573a;--g5:#2e9461;--gold:#f2b134;--sun:#ffd466;--gold-bg:#fff2d2;--red:#c0392b;--ok:#1e8a4c;--shadow:0 10px 30px rgba(11,45,30,.1)}
+@media(prefers-color-scheme:dark){:root{--ink:#e9f2ec;--muted:#9db3a5;--paper:#0b1710;--card:#122219;--line:#25402f;--gold-bg:#3a2f12;--red:#ff8f84;--ok:#6fd49c;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Mukta',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+h1,h2,h3{font-family:'Baloo 2','Mukta',sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.enter{animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:48px}
+input:focus{border-color:var(--g5)}
+.pwrap{position:relative}.pwrap input{padding-right:70px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--g5);font-weight:700;cursor:pointer;padding:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--g7),var(--g5));color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(20,87,58,.3)}.btn:active{transform:scale(.97)}
+.btn.block{width:100%;margin-top:22px}.btn.gold{background:linear-gradient(135deg,#e99b12,var(--gold));color:#2b1d00}
+.btn.ghost{background:transparent;color:var(--g5);border:1.5px solid var(--g5)}.btn.ghost:hover{background:var(--g5);color:#fff}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.linkbtn{background:none;border:0;cursor:pointer;font-weight:700;padding:6px;color:var(--muted)}
+.msg{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:15px}
+.msg.err{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.msg.info{background:var(--gold-bg)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px}
+.logo i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#e99b12,var(--sun));display:grid;place-items:center;font-style:normal;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+/* scenery */
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sun{position:absolute;top:-90px;right:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 28%,rgba(255,212,102,.35) 29% 52%,rgba(255,212,102,0) 70%);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.85}}
+.wheat{position:absolute;left:0;right:0;bottom:0;height:200px}
+.stalk{position:absolute;bottom:-8px;width:34px;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.dot{position:absolute;bottom:-20px;width:7px;height:7px;border-radius:50%;background:var(--sun);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(40px,-95vh);opacity:0}}
+/* auth */
+.auth{display:grid;grid-template-columns:1.15fr 1fr;min-height:100vh}
+.hero{position:relative;color:#f2f8f4;padding:48px 52px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:linear-gradient(165deg,var(--g9) 0%,var(--g7) 60%,#237a50 115%)}
+.hero>.in{position:relative;z-index:2}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;max-width:11em;margin-bottom:16px}
+.hero p{max-width:30em;color:#c8dccf;font-size:18px;margin:0 0 22px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;animation:bob 5s ease-in-out infinite}
+.chip:nth-child(2){animation-delay:-1.6s}.chip:nth-child(3){animation-delay:-3.2s}@keyframes bob{50%{transform:translateY(-6px)}}
+.side{display:flex;align-items:center;justify-content:center;padding:32px}
+.box{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.box h2{font-size:30px;margin-bottom:4px}.sub{color:var(--muted);margin:0 0 6px}
+.tabs{display:flex;gap:4px;background:color-mix(in srgb,var(--line) 55%,transparent);padding:4px;border-radius:14px;margin-bottom:22px}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:11px;background:transparent;font-weight:700;cursor:pointer;color:var(--muted);transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.14)}
+/* branch details */
+.setup{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;overflow:hidden;background:linear-gradient(165deg,var(--g9) 0%,var(--g7) 70%,#237a50 120%)}
+.setup .box{position:relative;z-index:2;max-width:560px}
+.steps{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:14px;font-weight:700;color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:6px}.steps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:13px}
+.steps .done b{background:var(--ok);color:#fff}.steps .now b{background:var(--gold);color:#2b1d00}.steps .now{color:var(--ink)}.steps hr{flex:1;border:0;height:2px;background:var(--line);margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.sect{font-size:19px;margin:22px 0 2px}
+.pair{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:8px}
+/* home */
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,45,30,.95);backdrop-filter:blur(8px);color:#f2f8f4;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top .who{display:flex;align-items:center;gap:12px}header.top .btn{background:rgba(255,255,255,.14);box-shadow:none}
+.wrap{max-width:1040px;margin:0 auto;padding:24px}
+.welcome{position:relative;overflow:hidden;border-radius:24px;color:#f2f8f4;padding:30px 34px 80px;margin-bottom:22px;background:linear-gradient(135deg,var(--g9),var(--g7) 70%,#237a50)}
+.welcome>.in{position:relative;z-index:2}.welcome h2{font-size:clamp(26px,4vw,40px);font-weight:800}
+.welcome .wheat{height:90px}.welcome .sun{width:220px;height:220px;top:-70px;right:-60px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:4px 12px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);border-top:5px solid var(--c)}
+.kpi span{color:var(--muted);font-weight:700;font-size:14px}
+.kpi b{display:block;font-family:'Baloo 2',sans-serif;font-size:42px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+h3.sec{font-size:23px;margin:0 0 12px}.group{margin-bottom:26px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.tcard:hover{transform:translateY(-3px);border-color:var(--g5)}
+.thead{display:flex;gap:10px;font-weight:700;line-height:1.25}.ticon{font-size:24px}
+.tnum{font-family:'Baloo 2',sans-serif;font-size:42px;font-weight:800;line-height:1;margin-top:6px;color:var(--g5)}
+.tnum small{font-family:'Mukta',sans-serif;font-size:14px;color:var(--muted);font-weight:500;margin-left:6px}
+.legend{display:flex;gap:4px 14px;font-size:14px;color:var(--muted)}.legend b{color:var(--ink)}
+.rv{opacity:0;animation:enter .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.toolbar h3{margin:0}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+tr:last-child td{border:0}th{font-size:13px;color:var(--muted);font-weight:700;background:color-mix(in srgb,var(--line) 35%,var(--card))}
+.num{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:30px;text-align:center;color:var(--muted)}
+.status{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.status.wait{background:var(--gold-bg)}.status.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.status.bad{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+/* buy */
+.step{display:flex;margin-top:8px}.step input{margin:0;text-align:center;border-radius:0;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{display:none}
+.step button{width:48px;font-size:22px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--g5) 12%,transparent);color:var(--g5);cursor:pointer;transition:background .15s,transform .1s}
+.step button:first-child{border-radius:12px 0 0 12px}.step button:last-child{border-radius:0 12px 12px 0}.step button:active{transform:scale(.9);background:var(--g5);color:#fff}
+.pill{display:inline-block;background:color-mix(in srgb,var(--g5) 14%,transparent);color:var(--g5);padding:6px 16px;border-radius:999px;font-weight:700;margin:4px 0 14px}.pill.bump{animation:pop .3s}
+.pay{margin-top:22px;text-align:center;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);animation:pop .5s both}
+.pay .amt{font-family:'Baloo 2',sans-serif;font-size:44px;font-weight:800}
+#qrbox{display:inline-block;padding:12px;background:#fff;border-radius:14px;margin:10px 0}.pay a{display:block;color:var(--g5);font-weight:700;margin-bottom:14px}
+.tick{width:64px;height:64px}.tick circle,.tick path{fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .7s .1s forwards}
+.tick path{stroke-dasharray:50;stroke-dashoffset:50;animation-delay:.6s}
+.ovl{position:fixed;inset:0;background:#10201cb8;display:grid;place-items:center;padding:16px;z-index:50;animation:fade .2s both}
+.dlg{background:var(--card);max-width:430px;border-radius:18px;padding:26px;border-top:6px solid var(--red);animation:pop .3s both}
+.dlg h2{font-size:24px;margin-bottom:10px}.dlg p{margin:0 0 20px;color:var(--muted)}.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g9);color:#fff;padding:12px 22px;border-radius:12px;z-index:60;animation:enter .3s both}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.hero{padding:30px 24px 150px;min-height:420px}.kpis{grid-template-columns:1fr 1fr}.welcome{padding:26px 22px 80px}}
+@media(max-width:560px){.two,.pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1}}
+</style></head><body>
+
+<section id="authView" class="auth hidden">
+  <div class="hero">
+    <div class="scene"><div class="sun"></div><div class="wheat" data-wheat="16"></div><div data-dots="14"></div></div>
+    <div class="in logo"><i>🌾</i> FASAL RIN Portal</div>
+    <div class="in"><h1>Buy loan and claim applications for your branch.</h1>
+      <p>Register your branch, pay once by UPI, and see your available balance update as soon as the payment is verified.</p>
+      <div class="chips"><span class="chip">Register branch</span><span class="chip">Pay by UPI</span><span class="chip">Live balance</span></div></div>
+    <div class="in"></div>
+  </div>
+  <div class="side"><div class="box">
+    <div class="tabs"><button id="tabLogin" aria-selected="true">Log in</button><button id="tabReg" aria-selected="false">Register</button></div>
+    <div id="paneLogin"><h2>Welcome back</h2><p class="sub">Log in with your mobile number and password.</p>
+      <form id="loginForm" autocomplete="off"><label for="mobile">Mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" required>
+        <label for="password">Password</label><input id="password" type="password" required><button class="btn block" id="loginBtn">Log in</button></form><div id="loginMsg"></div></div>
+    <div id="paneReg" class="hidden"><h2>Create your account</h2><p class="sub">A mobile number and a password. You add the branch details next.</p>
+      <form id="regForm" autocomplete="off"><label for="rMobile">Mobile number</label><input id="rMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" required>
+        <label for="rPass">Password (6+ characters)</label><input id="rPass" type="password" minlength="6" required>
+        <label for="rPass2">Confirm password</label><input id="rPass2" type="password" minlength="6" required><button class="btn block" id="regBtn">Register</button></form><div id="regMsg"></div></div>
+  </div></div>
+</section>
+
+<section id="setupView" class="setup hidden">
+  <div class="scene"><div class="sun"></div><div class="wheat" data-wheat="16"></div><div data-dots="14"></div></div>
+  <div class="box">
+    <div class="steps" id="steps"><span class="done"><b>✓</b>Account</span><hr><span class="now"><b>2</b>Branch</span><hr><span><b>3</b>Home</span></div>
+    <h2>Branch details</h2><p class="sub">Add your branch, its makers and its checker.</p>
+    <form id="setupForm" autocomplete="off">
+      <div class="two"><div><label for="bk">Bank name</label><input id="bk" required></div><div><label for="rg">Region name</label><input id="rg" required></div>
+        <div><label for="bn">Branch name</label><input id="bn" required></div><div><label for="bc">Branch code</label><input id="bc" required></div></div>
+      <h3 class="sect">Makers</h3><p class="sub">Add as many makers as you need.</p><div id="mk"></div>
+      <button type="button" class="btn ghost sm" id="addMk" style="margin-top:12px">+ Add another maker</button>
+      <h3 class="sect">Checker</h3>
+      <div class="pair"><div><label for="ci">Checker mobile number</label><input id="ci" inputmode="numeric" maxlength="10"></div><div><label for="cp">Checker password</label><input id="cp" type="password"></div><span></span></div>
+      <button class="btn gold block" id="setupBtn">Save details</button>
+    </form><div id="setupMsg"></div>
+    <p style="text-align:center;margin:16px 0 0"><button class="linkbtn" id="backBtn">Back to dashboard</button><button class="linkbtn" id="setupLogout">Log out</button></p>
+  </div>
+</section>
+
+<section id="homeView" class="hidden">
+  <header class="top"><div class="logo"><i>🌾</i> FASAL RIN Portal</div><div class="who"><span id="whoami"></span><button class="btn sm" id="logoutBtn">Log out</button></div></header>
+  <div class="wrap">
+    <div class="welcome"><div class="scene"><div class="sun"></div><div class="wheat" data-wheat="22"></div></div>
+      <div class="in"><h2 id="greet"></h2><div class="tags" id="tags"></div></div></div>
+    <div class="tabs" id="nav"><button data-t="dash" aria-selected="true">Dashboard</button><button data-t="buy" aria-selected="false">Buy applications</button><button id="detBtn" aria-selected="false">Branch details</button></div>
+
+    <div id="dashTab">
+      <div class="kpis" id="kpis"></div>
+      <div class="group"><h3 class="sec">🌱 Loan applications</h3><div class="types" id="loanT"></div></div>
+      <div class="group"><h3 class="sec">🧾 Claim applications</h3><div class="types" id="claimT"></div></div>
+      <div class="toolbar"><h3 class="sec">Payments</h3><button class="btn ghost sm" id="refresh">Refresh</button></div><div id="pmsg"></div>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Applications</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+
+    <div id="buyTab" class="hidden">
+      <p class="sub" style="margin-bottom:18px">Enter how many applications you want. The amount and payment QR appear after you tap the button.</p>
+      <div class="group"><h3 class="sec">🌱 Loan applications</h3><div class="types" id="loanB"></div></div>
+      <div class="group"><h3 class="sec">🧾 Claim applications</h3><div class="types" id="claimB"></div></div>
+      <p class="pill" id="cnt">0 applications selected</p><br>
+      <button class="btn gold" id="qr">Get payment QR</button><div id="bm"></div><div id="pay" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ===== EDIT THESE ===== */
+const API = 'https://script.google.com/macros/s/AKfycbxtZ7xqU7Z029sR3DS37adPBH3wQrKjpK5UC12FRODvKQa20LefdZkrbh4VKGcWMkZs/exec';
+const UPI = '8200893596@kotakbank', PAYEE = 'FASAL RIN Portal';
+/* ====================== */
+const TYPES = [
+  { id: 'new', group: 'loan', icon: '🌱', name: 'New loan' }, { id: 'renew', group: 'loan', icon: '🔁', name: 'Renewal loan' },
+  { id: 'reg15', group: 'claim', icon: '🧾', name: '1.5% regular claim' }, { id: 'reg3', group: 'claim', icon: '🧾', name: '3% regular claim' },
+  { id: 'add15', group: 'claim', icon: '➕', name: '1.5% additional claim' }, { id: 'add3', group: 'claim', icon: '➕', name: '3% additional claim' }];
+const LBL = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+const ids = g => TYPES.filter(t => t.group === g).map(t => t.id);
+const $ = id => document.getElementById(id), $$ = q => [...document.querySelectorAll(q)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const digits = s => String(s ?? '').replace(/\D/g, '').slice(0, 10);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const msg = (el, kind, t) => { $(el).innerHTML = t ? `<div class="msg ${kind}">${esc(t)}</div>` : ''; };
+let tok = localStorage.getItem('tok'), prof = null, bal = null;
+
+/* scenery */
+function stalkSVG() {
+  let g = '<ellipse cx="17" cy="14" rx="4" ry="9" fill="#f2b134"/>';
+  for (let y = 30; y <= 90; y += 14) g += `<ellipse cx="9" cy="${y}" rx="4" ry="8" transform="rotate(-28 9 ${y})" fill="#f2b134"/><ellipse cx="25" cy="${y}" rx="4" ry="8" transform="rotate(28 25 ${y})" fill="#e99b12"/>`;
+  return `<svg viewBox="0 0 34 220" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><path d="M17 220 C17 160 15 110 17 24" stroke="#8fb34a" stroke-width="3" fill="none"/>${g}</svg>`;
+}
+function buildScenery() {
+  $$('[data-wheat]').forEach(el => {
+    const n = +el.dataset.wheat, h = el.clientHeight || 160, svg = stalkSVG();
+    el.innerHTML = Array.from({ length: n }, (_, i) => `<div class="stalk" style="left:${i / n * 100 + Math.random() * 3}%;height:${h * (.55 + Math.random() * .45)}px;opacity:${.55 + Math.random() * .45};animation-delay:${-Math.random() * 4.5}s;animation-duration:${3.6 + Math.random() * 2.4}s">${svg}</div>`).join('');
+  });
+  $$('[data-dots]').forEach(el => el.innerHTML = Array.from({ length: +el.dataset.dots }, () => `<span class="dot" style="left:${Math.random() * 100}%;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 12}s"></span>`).join(''));
+}
+function eye(i) {
+  const w = document.createElement('div'); w.className = 'pwrap'; i.parentNode.insertBefore(w, i); w.appendChild(i);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.textContent = 'Show';
+  b.onclick = () => { const s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'Hide' : 'Show'; }; w.appendChild(b);
+}
+$$('input[type=password]').forEach(eye);
+
+/* api */
+async function api(action, data = {}) {
+  let text = '';
+  try { text = await (await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, ...data }) })).text(); }
+  catch (e) { return { ok: false, error: 'Could not reach the server. Check your internet connection and try again.' }; }
+  try { return JSON.parse(text); }
+  catch (e) { return { ok: false, error: /accounts\.google|sign in/i.test(text) ? 'The script is not public. In Apps Script, deploy the web app with "Who has access" set to Anyone.' : 'The server sent an unexpected reply.' }; }
+}
+async function call(action, data = {}) {
+  const j = await api(action, { token: tok, ...data });
+  if (!j.ok) { if (/session/i.test(j.error)) logout(); throw new Error(j.error); }
+  return j;
+}
+async function run(btn, m, fn) { btn.disabled = true; msg(m, 'info', 'Please wait...'); try { await fn(); } catch (e) { msg(m, 'err', e.message); } finally { btn.disabled = false; } }
+function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2800); }
+function countUp() {
+  $$('[data-n]').forEach(el => {
+    const n = +el.dataset.n; if (REDUCED || !n) { el.textContent = n; return; }
+    const t0 = performance.now(); (function f(t) { const p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+
+/* routing */
+function show(v) {
+  ['auth', 'setup', 'home'].forEach(x => $(x + 'View').classList.add('hidden'));
+  const el = $(v + 'View'); el.classList.remove('hidden');
+  if (!REDUCED) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+  scrollTo(0, 0); buildScenery();
+}
+async function route() {
+  if (!tok) return show('auth');
+  try { prof = (await call('profile')).profile; } catch (e) { msg('loginMsg', 'err', e.message); return show('auth'); }
+  if (!prof.complete) { fillDetails(); return show('setup'); }
+  show('home'); renderHome(); tab('dash');
+}
+function logout() { tok = prof = null; localStorage.removeItem('tok'); $('password').value = ''; msg('loginMsg', '', ''); route(); }
+$('logoutBtn').onclick = $('setupLogout').onclick = logout;
+
+/* auth */
+const authTab = t => { $('tabLogin').setAttribute('aria-selected', t === 'l'); $('tabReg').setAttribute('aria-selected', t === 'r'); $('paneLogin').classList.toggle('hidden', t !== 'l'); $('paneReg').classList.toggle('hidden', t !== 'r'); };
+$('tabLogin').onclick = () => authTab('l'); $('tabReg').onclick = () => authTab('r');
+async function enter(mode, m, p, out) {
+  const j = await api(mode, { mobile: m, password: p }); if (!j.ok) throw new Error(j.error);
+  tok = j.token; localStorage.setItem('tok', tok); localStorage.setItem('mob', m); msg(out, '', ''); await route();
+}
+$('loginForm').onsubmit = e => { e.preventDefault(); run($('loginBtn'), 'loginMsg', () => enter('login', digits($('mobile').value), $('password').value, 'loginMsg')); };
+$('regForm').onsubmit = e => {
+  e.preventDefault();
+  run($('regBtn'), 'regMsg', async () => {
+    const m = digits($('rMobile').value), p = $('rPass').value;
+    if (m.length !== 10) throw new Error('Enter a 10-digit mobile number.');
+    if (p !== $('rPass2').value) throw new Error('The two passwords do not match.');
+    await enter('register', m, p, 'regMsg'); e.target.reset();
+  });
+};
+
+/* branch details */
+function addMaker(m) {
+  const d = document.createElement('div'); d.className = 'pair mrow';
+  d.innerHTML = `<div><label>Maker mobile number</label><input inputmode="numeric" maxlength="10" value="${esc(m.id)}"></div><div><label>Maker password</label><input type="password" value="${esc(m.pw)}"></div><button type="button" class="btn ghost sm" aria-label="Remove maker">Remove</button>`;
+  d.querySelector('button').onclick = () => d.remove(); $('mk').append(d); eye(d.querySelector('input[type=password]'));
+}
+function fillDetails() {
+  const p = prof || {};
+  [p.bank, p.region, p.branchName, p.branchCode].forEach((v, i) => $(['bk', 'rg', 'bn', 'bc'][i]).value = v || '');
+  $('mk').innerHTML = ''; (p.makers && p.makers.length ? p.makers : [{ id: '', pw: '' }]).forEach(addMaker);
+  $('ci').value = p.checker?.id || ''; $('cp').value = p.checker?.pw || ''; msg('setupMsg', '', '');
+  $('steps').classList.toggle('hidden', !!p.complete); $('backBtn').classList.toggle('hidden', !p.complete);
+}
+$('addMk').onclick = () => addMaker({ id: '', pw: '' });
+$('backBtn').onclick = route;
+$('setupForm').onsubmit = e => {
+  e.preventDefault();
+  run($('setupBtn'), 'setupMsg', async () => {
+    const makers = $$('.mrow').map(r => { const i = r.querySelectorAll('input'); return { id: digits(i[0].value), pw: i[1].value }; });
+    const d = { bank: $('bk').value, region: $('rg').value, branchName: $('bn').value, branchCode: $('bc').value, makers, checker: { id: digits($('ci').value), pw: $('cp').value } };
+    prof = (await call('saveProfile', { d })).profile; toast('Details saved'); await route();
+  });
+};
+$('detBtn').onclick = () => { fillDetails(); show('setup'); };
+
+/* home */
+function renderHome() {
+  $('whoami').textContent = localStorage.getItem('mob') || '';
+  $('greet').textContent = 'Branch dashboard • ' + prof.branchName;
+  $('tags').innerHTML = [['Bank', prof.bank], ['Region', prof.region], ['Branch code', prof.branchCode]].map(([k, v]) => `<span class="tag">${k}: <b>${esc(v)}</b></span>`).join('');
+}
+function tab(t) {
+  $('dashTab').classList.toggle('hidden', t !== 'dash'); $('buyTab').classList.toggle('hidden', t !== 'buy');
+  $$('#nav button[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  if (t === 'dash') loadDash(); else renderBuy();
+}
+$$('#nav button[data-t]').forEach(b => b.onclick = () => tab(b.dataset.t));
+$('refresh').onclick = loadDash;
+
+async function loadDash() {
+  try {
+    const j = await call('dashboard'); bal = j.bal; msg('pmsg', '', '');
+    const sum = (ks, f) => ks.reduce((a, k) => a + bal[k][f], 0), all = TYPES.map(t => t.id);
+    $('kpis').innerHTML = [['Loan available', sum(ids('loan'), 'avail'), 'var(--g5)'], ['Claim available', sum(ids('claim'), 'avail'), 'var(--gold)'], ['Used', sum(all, 'used'), 'var(--red)'], ['Total bought', sum(all, 'total'), 'var(--ok)']]
+      .map(([k, v, c], i) => `<div class="kpi rv" style="--c:${c};--i:${i}"><span>${k}</span><b data-n="${v}">0</b></div>`).join('');
+    const card = (t, i) => { const b = bal[t.id]; return `<div class="tcard rv" style="--i:${i + 3}"><span class="thead"><span class="ticon">${t.icon}</span><span>${t.name}</span></span><span class="tnum"><span data-n="${b.avail}">0</span><small>available</small></span><span class="legend"><span>Used <b>${b.used}</b></span><span>Total <b>${b.total}</b></span></span></div>`; };
+    $('loanT').innerHTML = TYPES.filter(t => t.group === 'loan').map(card).join(''); $('claimT').innerHTML = TYPES.filter(t => t.group === 'claim').map(card).join('');
+    $('rows').innerHTML = j.history.length ? j.history.map(h => `<tr><td>${esc(h.date)}</td><td>${Object.entries(h.items || {}).map(([k, n]) => `${LBL[k]} × ${n}`).join('<br>') || '-'}</td><td class="num">${inr(h.amount)}</td><td><span class="status ${h.status === 'Verified' ? 'ok' : h.status === 'Rejected' ? 'bad' : 'wait'}">${esc(h.status)}</span></td></tr>`).join('')
+      : '<tr><td colspan="4" class="empty">No payments yet. Open Buy applications to add balance.</td></tr>';
+    countUp();
+  } catch (e) { msg('pmsg', 'err', e.message); }
+}
+
+/* buy */
+function renderBuy() {
+  const card = t => `<div class="tcard"><span class="thead"><span class="ticon">${t.icon}</span><span>${t.name}</span></span><span class="step"><button type="button" data-d="-1" aria-label="Decrease">−</button><input type="number" min="0" max="10000" step="1" data-k="${t.id}" placeholder="0"><button type="button" data-d="1" aria-label="Increase">+</button></span></div>`;
+  $('loanB').innerHTML = TYPES.filter(t => t.group === 'loan').map(card).join(''); $('claimB').innerHTML = TYPES.filter(t => t.group === 'claim').map(card).join('');
+  $('pay').classList.add('hidden'); msg('bm', '', ''); upd();
+  $$('#buyTab .step').forEach(w => { const i = w.querySelector('input'); i.oninput = upd; w.querySelectorAll('button').forEach(b => b.onclick = () => { i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +b.dataset.d); upd(); }); });
+}
+function upd() {
+  const n = $$('#buyTab input[data-k]').reduce((a, i) => a + (Math.max(0, parseInt(i.value, 10)) || 0), 0), c = $('cnt');
+  c.textContent = n + (n === 1 ? ' application selected' : ' applications selected'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+}
+function confirmPaid(amt) {
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'ovl';
+    o.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>Are you sure you have paid ${esc(inr(amt))}?</h2><p>Confirm only if the payment is complete. If you confirm without paying, your branch will be terminated from our database and you will no longer be able to use our service.</p><div class="acts"><button class="btn ghost" data-r="0">No, go back</button><button class="btn" data-r="1">Yes, payment is complete</button></div></div>`;
+    o.onclick = e => { const b = e.target.closest('button'); if (b || e.target === o) { o.remove(); res(!!b && b.dataset.r === '1'); } };
+    document.body.append(o); o.querySelector('.ghost').focus();
+  });
+}
+$('qr').onclick = () => run($('qr'), 'bm', async () => {
+  const qty = {}; $$('#buyTab input[data-k]').forEach(i => qty[i.dataset.k] = parseInt(i.value, 10) || 0);
+  const o = await call('order', { qty }), uri = `upi://pay?pa=${UPI}&pn=${encodeURIComponent(PAYEE)}&am=${Number(o.amount).toFixed(2)}&cu=INR&tn=${o.id}`;
+  msg('bm', '', ''); const p = $('pay'); p.classList.remove('hidden');
+  p.innerHTML = `<div class="sub">Amount to pay</div><div class="amt">${esc(inr(o.amount))}</div><div id="qrbox"></div><a href="${uri}">Open in UPI app</a><button class="btn gold" id="pd">I have paid</button><div id="pm"></div>`;
+  new QRCode($('qrbox'), { text: uri, width: 220, height: 220 }); p.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+  $('pd').onclick = () => run($('pd'), 'pm', async () => {
+    if (!await confirmPaid(o.amount)) { msg('pm', '', ''); return; }
+    await call('paid', { id: o.id });
+    p.innerHTML = '<svg class="tick" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-17"/></svg><p><b>Payment submitted.</b><br>Once we verify it, your balance will be updated. Please check your dashboard after some time.</p>';
+    toast('Payment submitted'); $$('#buyTab input[data-k]').forEach(i => i.value = ''); upd();
+  });
+});
+
+buildScenery(); route();
+</script></body></html>
