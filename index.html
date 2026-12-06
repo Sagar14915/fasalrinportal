@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FASAL RIN Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#17302b;--bg:#f2f5f3;--card:#fff;--line:#d3dcd6;--acc:#1d6b4e;--acc2:#e7f2ec;--bad:#b3261e;--mut:#5c6f68}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 'Public Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:14px 20px;background:var(--ink);color:#fff}
+header b{font-size:18px;flex:1}header span{opacity:.8;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.narrow{max-width:400px;margin:40px auto}
+h2{font-size:17px;margin:26px 0 10px}h2:first-child{margin-top:0}
+label{display:block;font-size:14px;font-weight:500;margin:0 0 12px}
+input{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn,.ghost{font:inherit;font-weight:500;padding:10px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--acc)}
+.btn{background:var(--acc);color:#fff}.btn:disabled{opacity:.6}
+.ghost{background:transparent;color:inherit;border-color:var(--line)}header .ghost{border-color:#ffffff66}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font:inherit;padding:8px 16px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+.row2{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-bottom:10px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}th{font-size:13px;color:var(--mut);font-weight:500}
+.n{text-align:right;font-variant-numeric:tabular-nums}.av{font-size:22px;font-weight:700;color:var(--acc);background:var(--acc2)}
+.sub{color:var(--mut);margin:0 0 4px}.msg{min-height:22px;font-size:14px}.err{color:var(--bad)}.ok{color:var(--acc)}
+#pay{margin-top:22px;text-align:center;padding:22px;border:1px solid var(--line);border-radius:10px;background:#fff}
+#pay .amt{font-size:34px;font-weight:700}#qrbox{display:inline-block;padding:12px;background:#fff;border:1px solid var(--line);margin:12px 0}
+#pay a{display:block;margin-bottom:14px;color:var(--acc)}#pay label{text-align:left;max-width:340px;margin:0 auto 12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes fill{from{width:0}to{width:var(--w)}}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.narrow{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.view-in{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.view-in tr{animation:rise .45s both;animation-delay:calc(var(--i,0)*70ms)}
+.bar{height:8px;min-width:90px;background:var(--acc2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:var(--acc);border-radius:99px;animation:fill .9s .3s cubic-bezier(.2,.7,.2,1) both}
+.skel{height:64px;border-radius:10px;margin-bottom:12px;background:linear-gradient(90deg,#e4eae6 25%,#f4f7f5 50%,#e4eae6 75%);background-size:200% 100%;animation:shine 1.2s linear infinite}
+.btn{transition:transform .12s,box-shadow .2s}.btn:hover{box-shadow:0 6px 16px #1d6b4e44;transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.tabs button{transition:background .2s,color .2s,transform .12s}.tabs button:active{transform:scale(.96)}
+tr:hover td:not(.av){background:#f6faf8}
+.fld{font-size:14px;font-weight:500;margin:0 0 12px}.step{display:flex;margin-top:4px}
+.step input{margin:0;text-align:center;border-radius:0;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{display:none}
+.step button{width:44px;font:inherit;font-size:20px;border:1px solid var(--line);background:var(--acc2);color:var(--acc);cursor:pointer;transition:background .15s,transform .1s}
+.step button:first-child{border-radius:6px 0 0 6px}.step button:last-child{border-radius:0 6px 6px 0}.step button:active{transform:scale(.9);background:var(--acc);color:#fff}
+.chip{display:inline-block;background:var(--acc2);color:var(--acc);padding:6px 14px;border-radius:99px;font-weight:500;margin:6px 0 14px}.chip.bump{animation:pop .3s}
+#pay{animation:pop .5s both}
+.tick{width:64px;height:64px}.tick circle,.tick path{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .7s .1s forwards}
+.tick path{stroke-dasharray:50;stroke-dashoffset:50;animation-delay:.6s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;animation:toastin .3s both;z-index:9}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.ovl{position:fixed;inset:0;background:#10201cb8;display:grid;place-items:center;padding:16px;z-index:20;animation:fadein .2s both}
+.dlg{background:#fff;max-width:430px;border-radius:12px;padding:24px;border-top:5px solid var(--bad);animation:pop .3s both}
+.dlg h2{margin:0 0 10px}.dlg p{margin:0 0 20px;color:var(--mut)}.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style></head><body>
+<header><b>FASAL RIN Portal</b><span id="who"></span><button class="ghost" id="out" hidden>Log out</button></header>
+<main>
+<section id="auth" class="card narrow">
+  <div class="tabs"><button data-a="login" class="on">Login</button><button data-a="register">Register</button></div>
+  <label>Mobile number<input id="m" inputmode="numeric" maxlength="10" autocomplete="username"></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password"></label>
+  <label style="font-weight:400"><input type="checkbox" id="sp0" style="display:inline;width:auto"> Show password</label>
+  <button class="btn" id="go">Login</button><p class="msg" id="am"></p>
+</section>
+<section id="app" hidden>
+  <nav class="tabs"><button data-v="dash">Dashboard</button><button data-v="buy">Buy applications</button><button data-v="det">Branch details</button></nav>
+  <div id="dash"></div><div id="buy" hidden></div><div id="det" hidden></div>
+</section>
+</main>
+<script>
+/* ===== EDIT THESE ===== */
+const API = 'https://script.google.com/macros/s/AKfycbxtZ7xqU7Z029sR3DS37adPBH3wQrKjpK5UC12FRODvKQa20LefdZkrbh4VKGcWMkZs/exec';
+const UPI = '8200893596@kotakbank', PAYEE = 'FASAL RIN Portal';
+/* ====================== */
+const GROUPS = [['Loan applications', [['new', 'New loan'], ['renew', 'Renewal loan']]],
+  ['Claim applications', [['reg15', '1.5% regular claim'], ['reg3', '3% regular claim'], ['add15', '1.5% additional claim'], ['add3', '3% additional claim']]]];
+const LBL = Object.fromEntries(GROUPS.flatMap(g => g[1]));
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let tok = localStorage.getItem('tok'), prof = null, mode = 'login';
+
+async function call(action, data = {}) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action, token: tok, ...data }) });
+  const j = await r.json();
+  if (!j.ok) { if (/session/i.test(j.error)) logout(); throw new Error(j.error); }
+  return j;
+}
+function msg(el, t, ok) { el.textContent = t; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+async function busy(btn, el, fn) {
+  btn.disabled = true; el.textContent = 'Please wait...'; el.className = 'msg';
+  try { await fn(); } catch (e) {
+    msg(el, e.message); const c = el.closest('.card');
+    c && c.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  } finally { btn.disabled = false; }
+}
+function logout() { tok = null; localStorage.removeItem('tok'); $('#app').hidden = true; $('#auth').hidden = false; $('#out').hidden = true; $('#who').textContent = ''; }
+$('#out').onclick = logout;
+$('#sp0').onchange = e => $('#p').type = e.target.checked ? 'text' : 'password';
+
+$$('#auth .tabs button').forEach(b => b.onclick = () => {
+  mode = b.dataset.a; $$('#auth .tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#go').textContent = b.textContent; $('#p').autocomplete = mode === 'login' ? 'current-password' : 'new-password'; $('#am').textContent = '';
+});
+$('#go').onclick = () => busy($('#go'), $('#am'), async () => {
+  const mob = $('#m').value.trim(), j = await call(mode, { mobile: mob, password: $('#p').value });
+  tok = j.token; localStorage.setItem('tok', tok); localStorage.setItem('mob', mob); $('#p').value = ''; $('#am').textContent = ''; start();
+});
+$$('#app > .tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+async function start() {
+  $('#auth').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = localStorage.getItem('mob') || '';
+  try { prof = (await call('profile')).profile; } catch (e) { return; }
+  show(prof.complete ? 'dash' : 'det');
+  if (!prof.complete) msg($('#dm'), 'Fill in your branch details to continue.', true);
+}
+function show(v) {
+  ['dash', 'buy', 'det'].forEach(x => $('#' + x).hidden = x !== v);
+  $$('#app > .tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'dash') loadDash(); if (v === 'buy') renderBuy(); if (v === 'det') renderDet();
+  const el = $('#' + v); el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
+}
+
+function toast(t) {
+  const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.append(e);
+  setTimeout(() => { e.style.transition = 'opacity .3s'; e.style.opacity = 0; setTimeout(() => e.remove(), 300); }, 2600);
+}
+function confirmPaid(amt) {
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'ovl';
+    o.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>Are you sure you have paid ₹${esc(amt)}?</h2><p>Confirm only if the payment is complete. If you confirm without paying, your branch will be terminated from our database and you will no longer be able to use our service.</p><div class="acts"><button class="ghost" data-r="0">No, go back</button><button class="btn" data-r="1">Yes, payment is complete</button></div></div>`;
+    o.onclick = e => { const b = e.target.closest('button'); if (b || e.target === o) { o.remove(); res(!!b && b.dataset.r === '1'); } };
+    document.body.append(o); o.querySelector('.ghost').focus();
+  });
+}
+function countUp() {
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  $$('[data-n]').forEach(el => {
+    const n = +el.dataset.n; if (still || !n) { el.textContent = n; return; }
+    const t0 = performance.now();
+    (function f(t) { const p = Math.min(1, (t - t0) / 800); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+/* ---- dashboard ---- */
+async function loadDash() {
+  $('#dash').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try {
+    const j = await call('dashboard');
+    const stat = { Pending: 'Verifying', Approved: 'Approved', Rejected: 'Rejected' };
+    $('#dash').innerHTML = `<p class="sub">${esc(j.branch.name)}, branch code ${esc(j.branch.code)}</p>` +
+      GROUPS.map(([g, ts]) => `<h2>${g}</h2><div class="scroll"><table><tr><th>Type</th><th class="n">Available</th><th class="n">Used</th><th class="n">Total</th><th class="n">Awaiting approval</th><th>Usage</th></tr>` +
+        ts.map(([k, l]) => { const b = j.bal[k]; return `<tr><td>${l}</td><td class="n av" data-n="${b.avail}">0</td><td class="n">${b.used}</td><td class="n">${b.total}</td><td class="n">${b.pending}</td><td><div class="bar" title="${b.used} of ${b.total} used"><i style="--w:${b.total ? Math.min(100, Math.round(b.used / b.total * 100)) : 0}%"></i></div></td></tr>`; }).join('') + '</table></div>').join('') +
+      `<h2>Payments</h2>` + (j.history.length ? `<div class="scroll"><table><tr><th>Date</th><th>Applications</th><th class="n">Amount</th><th>Status</th></tr>${j.history.map(h => `<tr><td>${esc(h.date)}</td><td>${Object.entries(h.items || {}).map(([k, n]) => `${LBL[k]} × ${n}`).join('<br>') || '-'}</td><td class="n">₹${esc(h.amount)}</td><td>${stat[h.status] || esc(h.status)}</td></tr>`).join('')}</table></div>` : '<p class="sub">No payments yet. Use Buy applications to add balance.</p>') +
+      '<p><button class="ghost" onclick="loadDash()">Refresh</button></p>';
+    countUp(); $$('#dash tr').forEach((r, i) => r.style.setProperty('--i', i));
+  } catch (e) { $('#dash').innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+}
+
+/* ---- buy ---- */
+function renderBuy() {
+  $('#buy').innerHTML = GROUPS.map(([g, ts]) => `<h2>${g}</h2><div class="grid">${ts.map(([k, l]) => `<div class="fld">${l}<span class="step"><button type="button" data-d="-1" aria-label="Decrease">−</button><input type="number" min="0" max="10000" step="1" data-k="${k}" placeholder="0"><button type="button" data-d="1" aria-label="Increase">+</button></span></div>`).join('')}</div>`).join('') +
+    '<p class="chip" id="cnt">0 applications selected</p><br><button class="btn" id="qr">Get payment QR</button><p class="msg" id="bm"></p><div id="pay" hidden></div>';
+  const upd = () => {
+    const n = $$('#buy input[data-k]').reduce((a, i) => a + (Math.max(0, parseInt(i.value, 10)) || 0), 0), c = $('#cnt');
+    c.textContent = n + (n === 1 ? ' application selected' : ' applications selected'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  };
+  $$('#buy .step').forEach(w => { const i = w.querySelector('input'); i.oninput = upd;
+    w.querySelectorAll('button').forEach(b => b.onclick = () => { i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +b.dataset.d); upd(); }); });
+  $('#qr').onclick = () => busy($('#qr'), $('#bm'), async () => {
+    const qty = {}; $$('#buy input[data-k]').forEach(i => qty[i.dataset.k] = parseInt(i.value, 10) || 0);
+    const o = await call('order', { qty }), uri = `upi://pay?pa=${UPI}&pn=${encodeURIComponent(PAYEE)}&am=${Number(o.amount).toFixed(2)}&cu=INR&tn=${o.id}`;
+    $('#bm').textContent = '';
+    $('#pay').hidden = false;
+    $('#pay').innerHTML = `<div>Amount to pay</div><div class="amt">₹${esc(o.amount)}</div><div id="qrbox"></div><a href="${uri}">Open in UPI app</a>
+      <button class="btn" id="pd">I have paid</button><p class="msg" id="pm"></p>`;
+    new QRCode($('#qrbox'), { text: uri, width: 220, height: 220 });
+    $('#pd').onclick = () => busy($('#pd'), $('#pm'), async () => {
+      if (!await confirmPaid(o.amount)) { $('#pm').textContent = ''; return; }
+      await call('paid', { id: o.id });
+      $('#pay').innerHTML = '<svg class="tick" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-17"/></svg><p class="ok"><b>Payment submitted.</b><br>Once we verify it, your balance will be updated. Please check your dashboard after some time.</p>';
+      toast('Payment submitted');
+      $$('#buy input[data-k]').forEach(i => i.value = '');
+    });
+  });
+}
+
+/* ---- branch details ---- */
+function renderDet() {
+  const p = prof || { makers: [], checker: {} };
+  const f = (id, l, v) => `<label>${l}<input id="${id}" value="${esc(v)}"></label>`;
+  $('#det').innerHTML = `<div class="grid">${f('bk', 'Bank name', p.bank)}${f('rg', 'Region name', p.region)}${f('bn', 'Branch name', p.branchName)}${f('bc', 'Branch code', p.branchCode)}</div>
+    <h2>Makers</h2><div id="mk"></div><button class="ghost" id="am2">Add another maker</button>
+    <h2>Checker</h2><div class="row2"><input id="ci" placeholder="Checker mobile number" inputmode="numeric" maxlength="10" value="${esc(p.checker.id)}"><input id="cp" type="password" placeholder="Checker password" value="${esc(p.checker.pw)}"></div>
+    <p><label style="font-weight:400"><input type="checkbox" id="sp" style="display:inline;width:auto"> Show passwords</label></p>
+    <button class="btn" id="sv">Save details</button><p class="msg" id="dm"></p>`;
+  (p.makers.length ? p.makers : [{ id: '', pw: '' }]).forEach(addMaker);
+  $('#am2').onclick = () => addMaker({ id: '', pw: '' });
+  $('#sp').onchange = e => $$('#det input[type=password],#det input[data-pw]').forEach(i => i.type = e.target.checked ? 'text' : 'password');
+  $('#sv').onclick = () => busy($('#sv'), $('#dm'), async () => {
+    const makers = $$('.mrow').map(r => ({ id: r.children[0].value.trim(), pw: r.children[1].value }));
+    const d = { bank: $('#bk').value, region: $('#rg').value, branchName: $('#bn').value, branchCode: $('#bc').value, makers, checker: { id: $('#ci').value.trim(), pw: $('#cp').value } };
+    prof = (await call('saveProfile', { d })).profile; msg($('#dm'), 'Details saved.', true); toast('Details saved'); setTimeout(() => show('dash'), 700);
+  });
+}
+function addMaker(m) {
+  const d = document.createElement('div'); d.className = 'row2 mrow';
+  d.innerHTML = `<input placeholder="Maker mobile number" inputmode="numeric" maxlength="10" value="${esc(m.id)}"><input data-pw type="password" placeholder="Maker password" value="${esc(m.pw)}"><button class="ghost">Remove</button>`;
+  d.querySelector('button').onclick = () => d.remove(); $('#mk').append(d);
+}
+if (tok) start();
+</script></body></html>
